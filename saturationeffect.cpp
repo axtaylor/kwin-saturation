@@ -76,7 +76,8 @@ void applyWhiteBalance(const RenderTarget &target, const RenderViewport &viewpor
 	const auto &color = target.colorDescription();
 	const auto transfer = color->transferFunction();
 	const float reference = color->referenceLuminance();
-	const float white = transfer.whiteNitsToEncoded(reference);
+	// KWin 6.6 and 6.7 lack whiteNitsToEncoded().
+	const float white = transfer.nitsToEncoded(QVector3D(reference, reference, reference)).x();
 	const QVector3D encoded = white > 0.0f
 		? transfer.nitsToEncoded(gains * reference) / white : gains;
 
