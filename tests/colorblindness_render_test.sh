@@ -127,3 +127,17 @@ bash "$cli" --output "${names[0]}" 1.0
 balance 0 0 true
 capture whitebalance_neutral
 "$probe" --white-balance whitebalance.png whitebalance_again.png whitebalance_reversed.png whitebalance_paused.png whitebalance_neutral.png
+
+# Slide paints each window once per output with the same paint data; saturation must not compound.
+bash "$cli" --output "${names[0]}" 0.5
+bash "$cli" --output "${names[1]}" 0.5
+"$TEST_QDBUS" org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.createDesktop 1 Second
+# Slow the animation down so the capture lands in the middle of it.
+kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 10000
+"$TEST_QDBUS" org.kde.KWin /KWin org.kde.KWin.reconfigure
+"${effects[@]}" org.kde.kwin.Effects.loadEffect slide >/dev/null
+capture still
+"$TEST_QDBUS" org.kde.KWin /KWin org.kde.KWin.setCurrentDesktop 2
+capture sliding
+[[ $'\n'$( "${effects[@]}" org.kde.kwin.Effects.activeEffects )$'\n' == *$'\nslide\n'* ]]
+"$probe" --slide still.png sliding.png

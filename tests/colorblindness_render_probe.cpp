@@ -74,6 +74,22 @@ int checkWhiteBalance(char **files)
 		&& closeColor(paused.pixelColor(left), white) && closeColor(paused.pixelColor(right), white)
 		&& closeColor(neutral.pixelColor(left), white) && closeColor(neutral.pixelColor(right), white));
 }
+
+int checkSlide(char **files)
+{
+	const QImage still(QString::fromLocal8Bit(files[0]));
+	const QImage sliding(QString::fromLocal8Bit(files[1]));
+	if (still.size() != QSize(960, 360) || sliding.size() != still.size())
+		return 1;
+	bool same = true;
+	for (const QPoint point : {QPoint(240, 150), QPoint(720, 150)})
+	{
+		const QColor before = still.pixelColor(point), during = sliding.pixelColor(point);
+		std::cout << "Still: " << before.name().toStdString() << " Sliding: " << during.name().toStdString() << '\n';
+		same = same && closeColor(before, during);
+	}
+	return !same;
+}
 }
 
 int main(int argc, char **argv)
@@ -87,6 +103,11 @@ int main(int argc, char **argv)
 	{
 		QCoreApplication app(argc, argv);
 		return checkWhiteBalance(argv + 2);
+	}
+	if (argc == 4 && QString::fromLocal8Bit(argv[1]) == QStringLiteral("--slide"))
+	{
+		QCoreApplication app(argc, argv);
+		return checkSlide(argv + 2);
 	}
 
 	QApplication app(argc, argv);

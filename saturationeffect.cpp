@@ -197,8 +197,10 @@ SaturationEffect::PaintResult SaturationEffect::paintWindow(const RenderTarget &
 		const RenderViewport &viewport, EffectWindow *w, int mask, const Region &region, WindowPaintData &data)
 {
 	// Keep the output-dependent adjustment out of other effects' cached window textures.
-	data.multiplySaturation(m_paintLevel);
-	return effects->paintWindow(renderTarget, viewport, w, mask, region, data);
+	// Adjust a copy: Slide repaints a window with the same data, which would compound the saturation.
+	WindowPaintData adjusted(data);
+	adjusted.multiplySaturation(m_paintLevel);
+	return effects->paintWindow(renderTarget, viewport, w, mask, region, adjusted);
 }
 
 } // namespace KWin
