@@ -131,15 +131,15 @@ kwin-saturation-gui
 Choose a connector under **Display** and adjust its slider or select a preset.
 **Shared default** controls displays without an override and starts at your
 existing desktop saturation. **Use shared default** clears the selected
-display's override. Settings follow the connector name (such as `DP-1`) across
-restarts and reconnects. If the selected display disconnects, it stays selected
-and is marked disconnected until it reconnects or you choose another target.
+display's saturation override, temperature, and tint. Settings follow the
+connector name (such as `DP-1`) across restarts and reconnects. If the selected
+display disconnects, it stays selected and is marked disconnected until it
+reconnects or you choose another target.
 Mirrored monitors that KWin presents as one logical display share its setting.
 
 **Temperature** (warm to cool) and **Tint** (green to magenta) range from -100 to
 100, and `0` is neutral. They are set per display and have no shared default, so
-select a connector to enable them. Presets and **Use shared default** change
-only saturation; set temperature and tint back to `0` to reset them.
+select a connector to enable them. Presets change only saturation.
 
 Tray presets apply to the target named in the presets menu. **Enable effect**
 pauses or resumes all displays together.
@@ -167,12 +167,20 @@ For example, to keep one display neutral and boost another:
 kwin-saturation --output DP-1 1.0
 kwin-saturation --output HDMI-A-1 1.5
 kwin-saturation --output DP-1          # read the effective value
-kwin-saturation --output HDMI-A-1 default  # use the shared default again
+kwin-saturation --output HDMI-A-1 default  # shared saturation, neutral temperature and tint
+```
+
+Temperature and tint take whole numbers from -100 to 100 and need a connector:
+
+```bash
+kwin-saturation --output DP-1 --temperature -20   # warmer
+kwin-saturation --output DP-1 --tint 10           # more magenta
+kwin-saturation --output DP-1 --tint              # read the current value
+kwin-saturation --output DP-1 --temperature default  # reset only temperature
 ```
 
 Setting a value from the command line enables Saturation Boost and applies the
-change immediately. The helper saves the settings in `kwinrc`. It controls
-saturation only; use the control panel for temperature and tint.
+change immediately. The helper saves the settings in `kwinrc`.
 
 ## How it works
 

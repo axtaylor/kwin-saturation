@@ -290,6 +290,21 @@ private slots:
 		selector->setCurrentText(QStringLiteral("DP-1"));
 		QCOMPARE(temperature->value(), 15);
 		QCOMPARE(tint->value(), -10);
+
+		// Reset clears all of this display's colors and leaves the other display alone.
+		config.group("Outputs").deleteEntry("DP-1");
+		config.group("Temperature").deleteEntry("DP-1");
+		tint->setValue(-20);
+		auto *reset = window.findChild<QPushButton *>("useDefaultButton");
+		QVERIFY(reset && reset->isEnabled()); // tint alone can be reset
+		temperature->setValue(30);
+		reset->click();
+		QCOMPARE(temperature->value(), 0);
+		QCOMPARE(tint->value(), 0);
+		QVERIFY(!config.group("Temperature").hasKey("DP-1"));
+		QVERIFY(!config.group("Tint").hasKey("DP-1"));
+		QVERIFY(!reset->isEnabled());
+		QCOMPARE(config.group("Temperature").readEntry("HDMI-A-1", 0), -35);
 	}
 
 	void disconnectedDisplayKeepsAdjustmentTarget()

@@ -150,7 +150,9 @@ DigitalVibranceWindow::DigitalVibranceWindow(QWidget *parent)
 	connect(m_ui->useDefaultButton, &QPushButton::clicked, this, [this]()
 	{
 		const QString output = m_ui->displaySelector->currentData().toString();
-		KConfigGroup(m_config, SaturationSettings::group).group(SaturationSettings::outputs).deleteEntry(output);
+		KConfigGroup config(m_config, SaturationSettings::group);
+		for (const char *name : {SaturationSettings::outputs, SaturationSettings::temperature, SaturationSettings::tint})
+			config.group(name).deleteEntry(output);
 		applyColorChange();
 	});
 	connect(m_ui->decreaseButton, &QPushButton::clicked, this, [this]()
@@ -384,7 +386,9 @@ void DigitalVibranceWindow::loadSelectedColors()
 	m_ui->tintSlider->setValue(colors.tint);
 	m_ui->tintValue->setValue(colors.tint);
 	m_ui->useDefaultButton->setVisible(!output.isEmpty());
-	m_ui->useDefaultButton->setEnabled(!output.isEmpty() && outputs.hasKey(output));
+	m_ui->useDefaultButton->setEnabled(!output.isEmpty() && (outputs.hasKey(output)
+		|| config.group(SaturationSettings::temperature).hasKey(output)
+		|| config.group(SaturationSettings::tint).hasKey(output)));
 	if (m_trayPresetsMenu)
 		m_trayPresetsMenu->setTitle(tr("Presets — %1").arg(m_ui->displaySelector->currentText()));
 	m_isEffectEnabled = config.readEntry("Enabled", true)

@@ -108,8 +108,8 @@ capture restored
 "$probe" baseline.png corrected.png swapped.png restored.png
 
 balance() {
-	kwriteconfig6 --file kwinrc --group Effect-saturationeffect --group Temperature --key "${names[0]}" -- "$1"
-	kwriteconfig6 --file kwinrc --group Effect-saturationeffect --group Tint --key "${names[1]}" -- "$2"
+	bash "$cli" --output "${names[0]}" --temperature "$1"
+	bash "$cli" --output "${names[1]}" --tint "$2"
 	kwriteconfig6 --file kwinrc --group Effect-saturationeffect --key Enabled "$3"
 	"${effects[@]}" org.kde.kwin.Effects.reconfigureEffect saturationeffect
 }
@@ -123,8 +123,12 @@ balance -60 -60 true
 capture whitebalance_reversed
 balance -60 -60 false
 capture whitebalance_paused
-bash "$cli" --output "${names[0]}" 1.0
-balance 0 0 true
+[[ $(bash "$cli" --output "${names[0]}" --temperature) == -60 ]]
+# Resetting a display also clears its temperature and tint.
+bash "$cli" --output "${names[0]}" default
+bash "$cli" --output "${names[1]}" default
+[[ $(bash "$cli" --output "${names[0]}" --temperature) == 0 ]]
+[[ $(bash "$cli" --output "${names[1]}" --tint) == 0 ]]
 capture whitebalance_neutral
 "$probe" --white-balance whitebalance.png whitebalance_again.png whitebalance_reversed.png whitebalance_paused.png whitebalance_neutral.png
 
