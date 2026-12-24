@@ -10,6 +10,7 @@
 #include <effect/effecthandler.h>
 
 #include <QHash>
+#include <QVector3D>
 #include <utility>
 
 namespace KWin
@@ -50,12 +51,15 @@ public:
 
 private:
 	void reloadConfig();
-	void updateActiveOutputs();
 
-	QHash<QString, float> m_outputLevels;
-	float m_defaultLevel = 1.25f;
-	float m_paintLevel = 1.25f;
-	bool m_active = false;
+	struct OutputColors
+	{
+		float saturation = 1.0f;
+		QVector3D gains{1.0f, 1.0f, 1.0f};
+		bool operator==(const OutputColors &) const = default;
+	};
+	QHash<QString, OutputColors> m_outputColors;
+	float m_paintLevel = 1.0f;
 };
 
 } // namespace KWin

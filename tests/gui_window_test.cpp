@@ -16,6 +16,7 @@
 #include <QPushButton>
 #include <QSaveFile>
 #include <QSlider>
+#include <QSpinBox>
 #include <QStandardPaths>
 #include <QStyle>
 #include <QTemporaryDir>
@@ -247,6 +248,48 @@ private slots:
 		otherClient.sync();
 		QTRY_COMPARE(slider->value(), 25);
 		QCOMPARE(selector->currentText(), QStringLiteral("HDMI-A-1"));
+	}
+
+	void independentDisplayWhiteBalance()
+	{
+		KConfigGroup config(KSharedConfig::openConfig(QStringLiteral("kwinrc")), "Effect-saturationeffect");
+		config.group("Temperature").writeEntry("DP-1", 15);
+		config.group("Tint").writeEntry("DP-1", -10);
+		config.sync();
+
+		DigitalVibranceWindow window;
+		window.show();
+		auto *selector = window.findChild<QComboBox *>("displaySelector");
+		auto *temperature = window.findChild<QSlider *>("temperatureSlider");
+		auto *tint = window.findChild<QSlider *>("tintSlider");
+		auto *value = window.findChild<QSpinBox *>("tintValue");
+		auto *preset = window.findChild<QPushButton *>("grayscalePreset");
+		QVERIFY(selector && temperature && tint && value && preset);
+		QTRY_VERIFY(selector->isEnabled());
+		QVERIFY(!temperature->isEnabled());
+		QVERIFY(!tint->isEnabled());
+
+		selector->setCurrentText(QStringLiteral("DP-1"));
+		QTRY_VERIFY(tint->isVisible());
+		QVERIFY(window.rect().contains(QRect(tint->mapTo(&window, QPoint()), tint->size())));
+		QCOMPARE(temperature->value(), 15);
+		QCOMPARE(tint->value(), -10);
+		preset->click();
+		QCOMPARE(temperature->value(), 15);
+		QCOMPARE(value->value(), -10);
+
+		selector->setCurrentText(QStringLiteral("HDMI-A-1"));
+		QCOMPARE(temperature->value(), 0);
+		QCOMPARE(tint->value(), 0);
+		temperature->setValue(-35);
+		value->setValue(42);
+		QCOMPARE(tint->value(), 42);
+		QCOMPARE(config.group("Temperature").readEntry("HDMI-A-1", 0), -35);
+		QCOMPARE(config.group("Tint").readEntry("HDMI-A-1", 0), 42);
+		QVERIFY(!config.group("Outputs").hasKey("HDMI-A-1"));
+		selector->setCurrentText(QStringLiteral("DP-1"));
+		QCOMPARE(temperature->value(), 15);
+		QCOMPARE(tint->value(), -10);
 	}
 
 	void disconnectedDisplayKeepsAdjustmentTarget()

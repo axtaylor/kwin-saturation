@@ -11,6 +11,16 @@ inline constexpr char group[] = "Effect-saturationeffect";
 inline constexpr char outputs[] = "Outputs";
 inline constexpr char saturation[] = "Saturation";
 
+inline constexpr char temperature[] = "Temperature";
+inline constexpr char tint[] = "Tint";
+
+struct OutputColors
+{
+	double saturation = 1.0;
+	int temperature = 0;
+	int tint = 0;
+};
+
 inline double readLevel(const KConfigGroup &config, const QString &key, double fallback)
 {
 	bool ok;
@@ -21,5 +31,19 @@ inline double readLevel(const KConfigGroup &config, const QString &key, double f
 inline double defaultLevel(const KConfigGroup &config)
 {
 	return readLevel(config, QLatin1String(saturation), 1.25);
+}
+
+inline int readAdjustment(const KConfigGroup &config, const QString &key)
+{
+	bool ok;
+	const int value = config.readEntry(key, QString()).toInt(&ok);
+	return ok ? std::clamp(value, -100, 100) : 0;
+}
+
+inline OutputColors readOutput(const KConfigGroup &config, const QString &name, double fallback)
+{
+	return {readLevel(config.group(outputs), name, fallback),
+		readAdjustment(config.group(temperature), name),
+		readAdjustment(config.group(tint), name)};
 }
 }
